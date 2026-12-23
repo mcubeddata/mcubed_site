@@ -80,18 +80,16 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const releases = await response.json();
+      const updatedAt = (item) => Math.max(
+        Date.parse(item.updated_at || "") || 0,
+        ...(Array.isArray(item.assets)
+          ? item.assets.map((asset) => Date.parse(asset.updated_at || "") || 0)
+          : [0])
+      );
       const release = Array.isArray(releases)
         ? releases
             .filter((item) => item && item.tag_name && !item.draft)
-            .sort((a, b) => {
-              const updatedAt = (item) => Math.max(
-                Date.parse(item.updated_at || "") || 0,
-                ...(Array.isArray(item.assets)
-                  ? item.assets.map((asset) => Date.parse(asset.updated_at || "") || 0)
-                  : [0])
-              );
-              return updatedAt(b) - updatedAt(a);
-            })[0]
+            .sort((a, b) => updatedAt(b) - updatedAt(a))[0]
         : null;
       if (!release) {
         list.innerHTML = '<p style="text-align:center;color:var(--text-muted)">No releases yet.</p>';
@@ -102,8 +100,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const tag = (r.tag_name || "Unknown").replace(/^v/, "");
       const rawBody = (r.body || "").trim();
       const body = rawBody || "No release notes available.";
-      const date = r.published_at
-        ? new Date(r.published_at).toLocaleDateString("en-US", {
+      const releaseDate = updatedAt(r);
+      const date = releaseDate
+        ? new Date(releaseDate).toLocaleDateString("en-US", {
             year: "numeric", month: "short", day: "numeric",
           })
         : "";
