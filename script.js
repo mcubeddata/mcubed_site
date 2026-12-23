@@ -74,48 +74,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(
-        "https://api.github.com/repos/mcubeddata/mcubed_site/releases?per_page=5",
+        "https://api.github.com/repos/mcubeddata/mcubed_site/releases/latest",
         { headers: { Accept: "application/vnd.github+json" } }
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const releases = await response.json();
-      if (!Array.isArray(releases) || releases.length === 0) {
+      const release = await response.json();
+      if (!release || !release.tag_name) {
         list.innerHTML = '<p style="text-align:center;color:var(--text-muted)">No releases yet.</p>';
         return;
       }
 
-      list.innerHTML = releases.map((r) => {
-        const tag = (r.tag_name || "Unknown").replace(/^v/, "");
-        const rawBody = (r.body || "").trim();
-        const body = rawBody || "No release notes available.";
-        const date = r.published_at
-          ? new Date(r.published_at).toLocaleDateString("en-US", {
-              year: "numeric", month: "short", day: "numeric",
-            })
-          : "";
+      const r = release;
+      const tag = (r.tag_name || "Unknown").replace(/^v/, "");
+      const rawBody = (r.body || "").trim();
+      const body = rawBody || "No release notes available.";
+      const date = r.published_at
+        ? new Date(r.published_at).toLocaleDateString("en-US", {
+            year: "numeric", month: "short", day: "numeric",
+          })
+        : "";
 
-        // Parse markdown into sections with headers and bullet lists
-        const lines = body.replace(/\r\n/g, "\n").split("\n");
-        let bodyHtml = "";
-        let inList = false;
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed) continue;
-          if (/^###\s/.test(trimmed)) {
-            if (inList) { bodyHtml += "</ul>"; inList = false; }
-            bodyHtml += `<p class="changelog-section-header">${trimmed.replace(/^###\s*/, "")}</p>`;
-          } else if (/^[*\-]\s/.test(trimmed)) {
-            if (!inList) { bodyHtml += "<ul>"; inList = true; }
-            bodyHtml += `<li>${trimmed.replace(/^[*\-]\s*/, "")}</li>`;
-          } else {
-            if (inList) { bodyHtml += "</ul>"; inList = false; }
-            bodyHtml += `<p>${trimmed}</p>`;
-          }
+      // Parse markdown into sections with headers and bullet lists
+      const lines = body.replace(/\r\n/g, "\n").split("\n");
+      let bodyHtml = "";
+      let inList = false;
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        if (/^###\s/.test(trimmed)) {
+          if (inList) { bodyHtml += "</ul>"; inList = false; }
+          bodyHtml += `<p class="changelog-section-header">${trimmed.replace(/^###\s*/, "")}</p>`;
+        } else if (/^[*\-]\s/.test(trimmed)) {
+          if (!inList) { bodyHtml += "<ul>"; inList = true; }
+          bodyHtml += `<li>${trimmed.replace(/^[*\-]\s*/, "")}</li>`;
+        } else {
+          if (inList) { bodyHtml += "</ul>"; inList = false; }
+          bodyHtml += `<p>${trimmed}</p>`;
         }
-        if (inList) bodyHtml += "</ul>";
+      }
+      if (inList) bodyHtml += "</ul>";
 
-        return `
+      list.innerHTML = `
           <div class="glass changelog-card fade-in-up">
             <div class="changelog-card-header">
               <span class="changelog-tag"><i class="fas fa-tag"></i> v${tag}</span>
@@ -123,7 +123,6 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div class="changelog-body">${bodyHtml}</div>
           </div>`;
-      }).join("");
 
       list.querySelectorAll(".fade-in-up").forEach((el) => observer.observe(el));
     } catch (err) {
