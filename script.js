@@ -74,13 +74,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(
-        "https://api.github.com/repos/mcubeddata/mcubed_site/releases/latest",
+        "https://api.github.com/repos/mcubeddata/mcubed_site/releases?per_page=100",
         { headers: { Accept: "application/vnd.github+json" } }
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const release = await response.json();
-      if (!release || !release.tag_name) {
+      const releases = await response.json();
+      const release = Array.isArray(releases)
+        ? releases
+            .filter((item) => item && item.tag_name && !item.draft)
+            .sort((a, b) => {
+              const updatedAt = (item) => Math.max(
+                Date.parse(item.updated_at || "") || 0,
+                ...(Array.isArray(item.assets)
+                  ? item.assets.map((asset) => Date.parse(asset.updated_at || "") || 0)
+                  : [0])
+              );
+              return updatedAt(b) - updatedAt(a);
+            })[0]
+        : null;
+      if (!release) {
         list.innerHTML = '<p style="text-align:center;color:var(--text-muted)">No releases yet.</p>';
         return;
       }
