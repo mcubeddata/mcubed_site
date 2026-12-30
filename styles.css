@@ -705,6 +705,60 @@ p {
   font-size: 0.8rem;
 }
 
+.legal-header,
+.legal-page {
+  width: min(100% - 2.5rem, 52rem);
+  margin-inline: auto;
+}
+
+.legal-header,
+.legal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.legal-header {
+  justify-content: space-between;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.legal-page {
+  padding-block: 3rem 4rem;
+  overflow-wrap: anywhere;
+}
+
+.legal-page h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+}
+
+.legal-page h2 {
+  margin-top: 2rem;
+  font-size: 1.4rem;
+}
+
+.legal-page h3 {
+  margin-top: 1.25rem;
+  font-size: 1.1rem;
+}
+
+.legal-page p {
+  margin-bottom: 0.8rem;
+}
+
+.legal-header > a:not(.logo),
+.legal-page a,
+.legal-footer a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+
+.legal-footer {
+  justify-content: center;
+}
+
 /* Scroll Animations */
 .fade-in-up {
   opacity: 0;
